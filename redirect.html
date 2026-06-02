@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>跳轉中...</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:-apple-system,sans-serif;background:#f5f5f5;min-height:100vh;display:flex;align-items:center;justify-content:center}
+.box{background:#fff;border-radius:20px;padding:44px 32px;max-width:360px;width:90%;text-align:center;box-shadow:0 8px 40px rgba(0,0,0,.1)}
+.icon{font-size:56px;margin-bottom:20px}
+h2{font-size:18px;font-weight:700;color:#111;margin-bottom:10px}
+p{font-size:14px;color:#888;line-height:1.7}
+.spin{width:36px;height:36px;border:3px solid #f0f0f0;border-top-color:#111;border-radius:50%;animation:sp .8s linear infinite;margin:20px auto 8px}
+@keyframes sp{to{transform:rotate(360deg)}}
+.stats-btn{margin-top:16px;font-size:12px;color:#bbb;cursor:pointer;background:none;border:none;text-decoration:underline}
+#sp{display:none;margin-top:14px;text-align:left;background:#f8f8f8;border-radius:10px;padding:12px 14px}
+.si{display:flex;justify-content:space-between;align-items:center;font-size:13px;padding:5px 0;border-bottom:1px solid #eee}
+.si:last-child{border:none}
+.si-bar{height:5px;border-radius:3px;margin-top:3px}
+</style>
+</head>
+<body>
+<div class="box"><div class="icon">💬</div><h2>正在為您跳轉</h2><p>即將開啟對話窗口<br>請稍候片刻...</p><div class="spin"></div><button class="stats-btn" onclick="tgSp()">查看各號碼統計</button><div id="sp"></div></div>
+<script>
+var L=[{"id":"id_1780406520029","type":"wa","name":"1","url":"https://web.telegram.org/a/#8764948454","weight":1}];
+var M="random";
+var SK="rdr_seq",STK="rdr_stats";
+function gS(){try{return JSON.parse(localStorage.getItem(STK)||"{}");}catch(e){return {};}}
+function sS(s){try{localStorage.setItem(STK,JSON.stringify(s));}catch(e){}}
+function rH(id){var s=gS();s[id]=(s[id]||0)+1;sS(s);}
+function pick(){
+if(!L.length)return null;
+if(M==="random")return L[Math.floor(Math.random()*L.length)];
+if(M==="weighted"){var t=L.reduce(function(a,l){return a+(l.weight||1);},0),r=Math.random()*t,c=0;
+for(var i=0;i<L.length;i++){c+=L[i].weight||1;if(r<c)return L[i];}return L[L.length-1];}
+var i=parseInt(localStorage.getItem(SK)||"0");var v=L[i%L.length];localStorage.setItem(SK,(i+1)%L.length);return v;
+}
+function tgSp(){var p=document.getElementById("sp");if(p.style.display==="block"){p.style.display="none";return;}var s=gS();var t=L.reduce(function(a,l){return a+(s[l.id]||0);},0);p.innerHTML=L.map(function(l){var c=s[l.id]||0;var pct=t>0?Math.round(c/t*100):0;var col=l.type==="wa"?"#25d366":"#229ed9";return'<div class="si"><div style="flex:1"><div>'+l.name+'</div><div class="si-bar" style="width:'+pct+'%;background:'+col+'"></div></div><div style="margin-left:10px;text-align:right"><b>'+c+'</b><br><small>'+pct+'%</small></div></div>';}).join("");p.style.display="block";}
+var t=pick();
+if(t)rH(t.id);
+setTimeout(function(){if(t)window.location.href=t.url;},1500);
+</script>
+</body>
+</html>
